@@ -1,0 +1,36 @@
+__pycache__/
+*.py[cod]
+*.so
+
+# Secrets and machine-local configuration
+.env
+.env.*
+!.env.example
+*.secret
+control_secret
+parent_portal_upload_token
+
+# Runtime state and personal data
+memory/
+logs/
+run/
+profiles/
+backups/
+*.db
+*.db-shm
+*.db-wal
+*.npz
+
+# Downloaded models and generated media
+models/
+*.pt
+*.onnx
+*.engine
+*.wav
+!audio/*.wav
+aishell3_child_preview.wav
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/

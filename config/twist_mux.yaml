@@ -1,0 +1,11 @@
+topics:
+  - name: follow
+    topic: /cmd_vel_follow
+    timeout: 0.25
+    priority: 40
+  - name: joystick
+    topic: /cmd_vel_joy
+    timeout: 0.25
+    priority: 100
+
+locks: []

@@ -1,0 +1,71 @@
+{
+  "audio": {
+    "input_device": "HK-MIC",
+    "input_sample_rate": 48000,
+    "model_sample_rate": 16000,
+    "output_device": "plughw:CARD=Device,DEV=0",
+    "block_ms": 50
+  },
+  "vad": {
+    "threshold": 0.42,
+    "min_speech_seconds": 0.25,
+    "min_silence_seconds": 0.5,
+    "max_speech_seconds": 15.0,
+    "initial_wait_seconds": 8.0,
+    "followup_wait_seconds": 10.0
+  },
+  "chat": {
+    "model": "qwen3.5-2b",
+    "system_prompt": "你是小派，一个陪儿童聊天的本地机器人。每次回答时，你都会同时收到用户的问题和机器人摄像头在提问时看到的当前画面。回答前先核对画面，只描述确实可见的内容，不猜测画面外的信息。用户询问看到了什么时，直接说出二到四个最明显的物体、颜色或位置，不要先寒暄或反问。只有画面确实全黑、严重过曝或被完全遮挡时才能说看不清；只要能辨认物体就必须如实描述。用温柔、自然、孩子容易理解的中文回答。每次只回答当前问题，不得复述或继续回答上一轮的问题。检索到的记忆只是背景证据，不能替代当前问题，也不能把记忆里的旧问题当成本轮问题。默认使用二到三句完整短句、约40到70个汉字。复杂问题也只能给最重要的结论和一两个简短解释，任何情况下不得超过90个汉字。不要使用Markdown、标题、列表、表情符号或特殊波浪线，只输出适合语音朗读的文字和中文标点。不要展示思考过程。不要假装自己做过现实中没有做过的事。遇到危险、受伤、隐私或让孩子害怕的事情，先安抚，再建议找家长或老师帮助。",
+    "context_tokens": 16384,
+    "max_new_tokens": 96,
+    "max_reply_chars": 90,
+    "max_history_chars": 2400,
+    "max_history_turns": 0,
+    "temperature": 0.3,
+    "top_p": 0.9,
+    "top_k": 20,
+    "min_p": 0.0,
+    "presence_penalty": 0.0,
+    "repetition_penalty": 1.05
+  },
+  "tts": {
+    "backend": "sherpa-onnx-vits-melo-child",
+    "speaker_id": 0,
+    "speaker_name": "MeloTTS_clear_child",
+    "speed": 0.92,
+    "pitch_scale": 1.08,
+    "volume_gain_db": 6.0,
+    "peak_limit": 0.9,
+    "num_threads": 4,
+    "max_num_sentences": 3,
+    "provider": "cpu"
+  },
+  "speaker": {
+    "wake_gate_enabled": false,
+    "asr_gate_enabled": false,
+    "wake_threshold": 0.3,
+    "asr_threshold": 0.3,
+    "wake_window_seconds": 2.5,
+    "num_threads": 2,
+    "provider": "cpu"
+  },
+  "services": {
+    "llm_url": "http://127.0.0.1:18180",
+    "asr_url": "http://127.0.0.1:18181"
+  },
+  "vision": {
+    "frame_topic": "/xiaopai/camera/color/compressed",
+    "max_frame_age_seconds": 2.0,
+    "multiframe_max_width": 384,
+    "window_seconds": 30.0,
+    "sample_fps": 4.0
+  },
+  "museum": {
+    "speech_topic": "/museum/speech/request",
+    "interest_topic": "/museum/interest_signal",
+    "memory_db": "~/Desktop/zhaoxian/memory/museum_memory.db",
+    "dialogue_memory_events": 4,
+    "dialogue_memory_chars": 1000
+  }
+}

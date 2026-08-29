@@ -1,0 +1,92 @@
+camera:
+  # 留空时使用第一台 RealSense；多相机环境请填写自己的序列号。
+  serial: ""
+  width: 640
+  height: 480
+  fps: 30
+  warmup_frames: 15
+
+detector:
+  model: "~/Desktop/zhaoxian/models/yolo11n.pt"
+  tracker: "bytetrack.yaml"
+  confidence: 0.45
+  iou: 0.55
+  image_size: 416
+  half: true
+
+control:
+  target_distance_m: 1.50
+  distance_deadband_m: 0.15
+  angle_deadband_deg: 5.0
+  kp_linear: 0.55
+  kp_yaw: 1.20
+  max_forward_mps: 0.18
+  max_reverse_mps: 0.08
+  max_yaw_rps: 0.30
+  max_linear_accel_mps2: 0.30
+  max_yaw_accel_rps2: 0.70
+  ema_alpha: 0.35
+  # RealSense X is positive to the image right. Standard ROS positive yaw is left.
+  # Confirm this sign while the robot is safely supported before ground testing.
+  yaw_sign: -1.0
+  turn_in_place_angle_deg: 15.0
+
+safety:
+  min_depth_m: 0.35
+  max_depth_m: 6.0
+  min_depth_pixels: 40
+  # Any detected person in this RGB-D corridor forces a zero-speed command.
+  front_person_stop_distance_m: 1.0
+  front_corridor_half_width_m: 0.45
+  front_person_min_confidence: 0.35
+  person_clear_frames: 5
+
+runtime:
+  control_rate_hz: 10.0
+  reacquire_timeout_s: 0.8
+
+topics:
+  planned_cmd: "/person_follow/planned_cmd_vel"
+  command: "/cmd_vel_follow"
+  status: "/person_follow/status"
+  target: "/person_follow/target"
+  debug_image: "/person_follow/debug_image/compressed"
+  perception: "/person_follow/perception"
+
+debug:
+  publish_every_n_frames: 3
+
+reid:
+  model: "~/Desktop/zhaoxian/models/osnet_x0_25_msmt17.onnx"
+  profiles_dir: "~/Desktop/zhaoxian/profiles"
+  min_similarity: 0.62
+  min_margin: 0.04
+  verify_every_n_frames: 12
+  max_verify_failures: 3
+
+enrollment:
+  # Long enough to complete one safe head pitch sweep before accepting a stage.
+  stage_duration_s: 6.0
+  # Each attempt keeps its captured samples, so temporary occlusion does not restart a stage.
+  max_stage_time_s: 20.0
+  max_stage_retries: 1
+  samples_per_stage: 8
+  min_box_height_ratio: 0.42
+  min_distance_m: 0.8
+  max_distance_m: 3.5
+  # Only this central strip can initiate or update enrollment; passers outside it are ignored.
+  center_zone_half_width_ratio: 0.22
+  initial_center_tolerance_ratio: 0.10
+  # Once the first sample locks the owner, use appearance rather than person count.
+  lock_min_similarity: 0.58
+  lock_min_margin: 0.04
+
+head_pitch:
+  # Pitch only: the program never includes head_yaw_joint in a command.
+  action_name: "/sim2real_master_node/lowlevel_controller"
+  center_rad: 0.0
+  scan_angles_rad: [0.0, 0.22, 0.0, -0.22, 0.0]
+  max_abs_rad: 0.25
+  step_interval_s: 1.4
+  transition_s: 0.9
+  server_timeout_s: 3.0

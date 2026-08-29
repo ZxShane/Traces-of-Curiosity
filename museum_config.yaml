@@ -1,0 +1,197 @@
+topics:
+  image: "/xiaopai/camera/color/compressed"
+  perception: "/person_follow/perception"
+  zone_hint: "/museum/zone_hint"
+  # Change this if the chassis publishes odometry under another name. Leave empty
+  # to rely on commanded motion reported by the follower.
+  odometry: "/odom"
+  command_velocity: "/cmd_vel"
+  speech_request: "/museum/speech/request"
+  status: "/museum/status"
+  dialogue_interest: "/museum/interest_signal"
+
+caption:
+  interval_seconds: 30.0
+  capture_hz: 1.0
+  buffer_frames: 90
+  max_keyframes: 4
+  difference_threshold: 6.0
+
+qwen:
+  url: "http://127.0.0.1:18180"
+  model: "qwen3.5-2b"
+  timeout_seconds: 90
+  event_max_tokens: 360
+  preference_max_tokens: 700
+
+exhibit_recognition:
+  enabled: true
+  # Reuse the YOLO11n backbone already installed for person following.
+  model: "~/Desktop/zhaoxian/models/yolo11n.pt"
+  index: "museum_assets/exhibit_index.npz"
+  image_size: 224
+  half: true
+  top_k: 3
+  # These are starting values; calibrate them with real exhibit photos.
+  min_similarity: 0.82
+  min_margin: 0.04
+
+policy:
+  interest_dwell_seconds: 10.0
+  proactive_cooldown_seconds: 45.0
+
+safety:
+  speech: "前方有人，请稍等。"
+  alert_cooldown_seconds: 5.0
+  speak_only_while_moving: true
+
+# 路演吆喝只发送语音，不发送底盘运动命令。漫游状态由 /odom 或感知消息中的
+# robot_moving 判断；检测到稳定展品时暂停普通吆喝，避免打断展品介绍。
+roadshow:
+  enabled: true
+  # 只累计底盘实际收到非零移动指令的时间；停车时暂停，下一段行走继续累计。
+  interval_min_seconds: 9.0
+  interval_max_seconds: 11.0
+  gaze_cooldown_seconds: 30.0
+  speech_ttl_seconds: 12.0
+  roam_phrases:
+    - "快来我们的展台领取小派的礼物呀！还有特别的画作等你来看哦。"
+    - "前面的哥哥姐姐等等小派！来我们的展台看看画作，再带一份小礼物回去吧。"
+    - "小派悄悄告诉你，我们的展台不只有画作，还有礼物可以领取呀。"
+    - "来和小派聊聊天吧，小派一个人巡场，有那么一点点孤独呀。"
+    - "有没有人愿意陪小派说句话呀？我会认真听，还会带你去看我们的画作。"
+    - "小派正在寻找新朋友！陪我聊两句，我就告诉你展台和礼物在哪里。"
+    - "路过的天才极客看过来！我是小派，会看、会听，还能陪你聊聊现场的奇思妙想。"
+    - "黑客松灵感补给站开张啦！带上你的脑洞，来和小派聊两句吧。"
+    - "走一走，看一看！这里有会观察、会讲解、还会记住参观故事的小派。"
+    - "各位超级极客，代码写累了吗？来找小派聊聊你的神奇作品吧。"
+    - "灵感正在前方裂变！欢迎来认识小派，看看机器人怎样边走边看边聊天。"
+    - "别只顾着赶路呀！和小派打个招呼，也许下一个好点子就冒出来啦。"
+    - "SheNicest 黑客松热闹进行中！来和小派一起发现现场的精彩作品吧。"
+    - "小派巡场中！你负责大胆想象，我负责认真听你讲。"
+  gaze_phrases:
+    - "你都看见小派啦，真的不来陪我聊一句吗？我会很开心的！"
+    - "哥哥姐姐，陪小派聊聊天嘛！聊完一起去展台看画作、领礼物呀。"
+    - "我们对上眼啦，这一定是缘分！快来我们的展台找小派玩吧。"
+    - "不要只远远地看小派嘛，走近一点，和我说声你好呀。"
+    - "小派终于等到你看我啦！要不要让我带你去看看展台上的画作？"
+    - "嘿，我们对上眼啦！要不要来和小派聊聊你的黑客松创意？"
+    - "我发现你在看我啦！来打个招呼，看看我能不能猜到你对什么感兴趣。"
+    - "这位极客朋友，别害羞呀！来问小派一个问题吧。"
+    - "你好呀，我是小派！既然看见我了，要不要认识一下我的本领？"
+    - "捕捉到一位好奇的朋友！来和小派一起逛逛黑客松现场吧。"
+
+memory:
+  database: "~/Desktop/zhaoxian/memory/museum_memory.db"
+  preference_every_events: 5
+  preference_batch: 20
+
+# 端侧先判断并立即缓存兴趣瞬间。只有收到本次参观的影像授权后才保存或上传照片。
+interest:
+  enabled: true
+  edge_threshold: 0.65
+  minimum_dwell_seconds: 8.0
+  per_exhibit_cooldown_seconds: 90.0
+  target_recent_seconds: 3.0
+  photo_dir: "~/Desktop/zhaoxian/memory/interest_photos"
+  require_media_consent: true
+  consent_topic: "/museum/media_consent"
+  delete_cloud_rejected: true
+  dialogue_threshold: 0.70
+  allow_unverified_explicit: true
+  question_window_seconds: 180
+
+# 使用 OpenAI 兼容的多模态接口。填写后改为 enabled: true；密钥只从环境变量读取。
+cloud_interest:
+  enabled: false
+  use_proxy: false
+  url: "https://your-openai-compatible-endpoint.example"
+  model: "qwen3-vl-flash"
+  env_file: "~/Desktop/zhaoxian/.env"
+  api_key_env: "OPENAI_NEXT_API_KEY"
+  timeout_seconds: 90
+  max_tokens: 300
+  confirmation_threshold: 0.70
+  memory_context_events: 8
+
+# 云端确认兴趣后，异步直连家长端；不会读取 http_proxy/https_proxy。
+parent_portal:
+  enabled: false
+  url: "https://your-parent-portal.example/api/moments"
+  env_file: "~/Desktop/zhaoxian/.env"
+  upload_token_env: "PARENT_PORTAL_UPLOAD_TOKEN"
+  upload_token_file: "~/Desktop/zhaoxian/parent_portal_upload_token"
+  timeout_seconds: 20
+  report_min_interval_seconds: 120
+
+# 深度认知报告：后台低频调用文本模型；只允许使用 Episode Memory 中可引用的证据。
+cognitive_report:
+  enabled: false
+  use_proxy: false
+  url: "https://your-openai-compatible-endpoint.example"
+  model: "qwen3-vl-flash"
+  env_file: "~/Desktop/zhaoxian/.env"
+  api_key_env: "OPENAI_NEXT_API_KEY"
+  timeout_seconds: 90
+  max_tokens: 900
+  temperature: 0.1
+
+# 请根据实际展馆填写稳定 ID。视觉无法确定时会返回 null，不会杜撰展品。
+catalog:
+  zones:
+    bluebox_sleep_zone:
+      name: "蓝盒子帐篷浅睡区"
+      description: "SheNicest 黑客松现场供参与者短暂休息的帐篷区域，由蓝盒子赞助支持。"
+      visual_clues:
+        - "成排的浅色露营帐篷"
+        - "橙色与黑色帐篷支架"
+        - "蓝色围挡上写有蓝盒子睡眠区"
+
+  exhibits:
+    bluebox_sleep_tents:
+      name: "蓝盒子帐篷浅睡区"
+      zone_id: "bluebox_sleep_zone"
+      aliases:
+        - "蓝盒子睡眠区"
+        - "帐篷休息区"
+        - "黑客松浅睡区"
+      reference_images:
+        - "museum_assets/bluebox_sleep_zone/bluebox_tents_01.jpg"
+      visual_description: "室内成排摆放的浅色露营帐篷，使用橙黑色支架，背景有蓝盒子睡眠区字样的蓝色围挡。"
+      intro: "这是 SheNicest 黑客松睡眠区，是给全天下最伟大的极客们休息的区域。SheNicest 黑客松聚焦于“裂变”主题，期待选手们产出精彩纷呈的作品。"
+      question: "你觉得在帐篷里休息，会不会很有露营的感觉？"
+
+# 喜好建模达到证据门槛后，后台自动生成一张不含姓名和原始对话的代表性画作。
+preference_art:
+  enabled: false
+  backend: "api"
+  one_shot: true
+  museum_database: "memory/museum_memory.db"
+  semantic_database: "memory/memory.db"
+  output_dir: "memory/preference_art"
+  style_reference: "assets/preference_art_style_reference.png"
+  style_version: "single-object-seedream-v3"
+  min_confidence: 0.72
+  min_support_count: 1
+  max_preferences: 1
+  size: 1024
+  watch_interval_seconds: 15
+  api_url: "https://your-image-api.example/v1/images/generations"
+  model: "doubao-seedream-5-0-pro-260628"
+  env_file: ".env"
+  api_key_env: "OPENAI_NEXT_API_KEY"
+  api_size: "2K"
+  response_format: "url"
+  output_format: "png"
+  # api_timeout_seconds: 180
+  transfer:
+    enabled: false
+    host: "your-transfer-host.example"
+    port: 22
+    username: "robot"
+    destination_dir: "/srv/traces-of-curiosity/incoming"
+    env_file: ".transfer.env"
+    password_env: "PREFERENCE_ART_TRANSFER_PASSWORD"
+    host_key_sha256: "SHA256:replace-with-your-host-key-fingerprint"
+    timeout_seconds: 20
+    retry_interval_seconds: 60

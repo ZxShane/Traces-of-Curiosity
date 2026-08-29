@@ -1,0 +1,3 @@
+# The remaining runtime packages are already supplied by JetPack/ROS on Mini Pi+.
+# Keep this dependency explicit because Ultralytics ByteTrack imports it lazily.
+lap>=0.5.12
